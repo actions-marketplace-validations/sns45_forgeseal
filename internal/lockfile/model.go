@@ -4,12 +4,19 @@ package lockfile
 type LockfileType string
 
 const (
-	TypeNPM         LockfileType = "npm"
-	TypeYarnClassic LockfileType = "yarn-classic"
-	TypeYarnBerry   LockfileType = "yarn-berry"
-	TypePNPM        LockfileType = "pnpm"
-	TypeBunText     LockfileType = "bun-text"
-	TypeBunBinary   LockfileType = "bun-binary"
+	TypeNPM             LockfileType = "npm"
+	TypeYarnClassic     LockfileType = "yarn-classic"
+	TypeYarnBerry       LockfileType = "yarn-berry"
+	TypePNPM            LockfileType = "pnpm"
+	TypeBunText         LockfileType = "bun-text"
+	TypeBunBinary       LockfileType = "bun-binary"
+	TypeRequirementsTxt LockfileType = "requirements-txt"
+	TypePoetry          LockfileType = "poetry"
+	TypePDM             LockfileType = "pdm"
+	TypeUV              LockfileType = "uv"
+	TypeGoMod           LockfileType = "gomod"
+	TypeCargoLock       LockfileType = "cargo"
+	TypeGradleLock      LockfileType = "gradle"
 )
 
 // Package represents a resolved dependency from a lockfile.

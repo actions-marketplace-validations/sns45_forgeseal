@@ -1,0 +1,52 @@
+# Forgeseal dogfood release gate policy.
+# Applied by sns45/assayward-action@v0.1 after every successful release run.
+#
+# The envelope (apiVersion, kind, metadata, spec) is required: assayward parses
+# a TrustPolicy document, not a bare map of checks, and the keyless and rekor
+# blocks nest under signature rather than sitting at the top level. The earlier
+# flat form of this file never parsed; it was never caught because the gate
+# workflow itself never ran (its release trigger could not fire).
+apiVersion: assayward.dev/v1alpha1
+kind: TrustPolicy
+metadata:
+  name: forgeseal-dogfood
+  version: v0.5.1
+spec:
+  mode: enforce
+
+  # The gate self-attests with `pipeline --sign --attest --keyed=false`, i.e.
+  # keyless through Fulcio, because a keyed run writes no Sigstore bundle beside
+  # the provenance and assayward's --forgeseal-output adapter discovers the SLSA
+  # provenance from exactly that bundle. Under a keyed run it therefore found no
+  # provenance at all and reported every check missing.
+  #
+  # required stays false until a live run confirms the keyless bundle actually
+  # verifies through --forgeseal-output, matching smithmark's dogfood policy.
+  # This does not weaken the gate: the SLSA level, allowed builders, subject
+  # digest match, and SBOM presence checks below all still enforce.
+  signature:
+    required: false
+    keyless:
+      issuer: "https://token.actions.githubusercontent.com"
+      identityPattern: "https://github.com/sns45/forgeseal/*"
+    rekor:
+      required: false
+
+  slsa:
+    minLevel: 3
+    allowedBuilders:
+      - "https://github.com/sns45/*"
+
+  vex:
+    maxUnmitigatedSeverity: high
+
+  sbom:
+    required: true
+
+  # Workload identity stays optional until a svidmint server is deployed. The
+  # gate's SVID step is itself conditional on the SVIDMINT_URL repository
+  # variable, so requiring an identity today would deny every release for a
+  # missing input rather than for a real trust failure. Flip this to true, with
+  # trustDomain and idPattern, once svidmint is deployed (sns45/svidmint#2).
+  identity:
+    required: false
